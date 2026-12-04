@@ -1,0 +1,23 @@
+{
+  "name": "shift-echo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SHIFT//ECHO \u2014 a premium 2D spatial puzzle adventure where your recorded movements become an echo that solves your present. Game Off 2026.",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "dev": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/build.mjs",
+    "verify": "node --test tests/*.test.mjs && node scripts/build.mjs"
+  },
+  "keywords": [
+    "game-off-2026",
+    "puzzle",
+    "html5",
+    "canvas",
+    "echo",
+    "shift"
+  ],
+  "license": "MIT"
+}

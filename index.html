@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#161d26" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23efe6d4'/%3E%3Cpath d='M16 4 28 16 16 28 4 16Z' fill='none' stroke='%231d232a' stroke-width='2'/%3E%3Cpath d='M16 10 22 16 16 22 10 16Z' fill='none' stroke='%232f6d78' stroke-width='1.5'/%3E%3C/svg%3E" />
+<title>SHIFT//ECHO — The Path You Leave Behind</title>
+<meta name="description" content="A premium 2D spatial puzzle adventure. Your past movements become the echo that solves your present. Made for Game Off 2026." />
+<link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="SHIFT//ECHO game world" role="img"></canvas>
+  <div id="grain" aria-hidden="true"></div>
+
+  <header id="hud" class="hidden" aria-live="polite">
+    <div class="hud-left">
+      <div class="hud-room"><span id="roomNo">I</span><span class="hud-divider"></span><span id="roomName">FIRST TRACE</span></div>
+      <div class="hud-sub"><span id="phaseDot" class="dot"></span><span id="phaseLabel">MATERIAL PRESENT</span><span class="hud-sep">/</span><span id="routeLabel">0 STEPS RECORDED</span></div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-frag" title="Memory fragments recovered"><span class="frag-icon"></span><span id="fragCount">0 / 4</span></div>
+      <button id="muteBtn" class="hud-btn" aria-label="Toggle sound">SOUND ON</button>
+      <button id="restartBtn" class="hud-btn" aria-label="Restart room">RESTART <kbd>R</kbd></button>
+    </div>
+  </header>
+
+  <div id="toast" class="hidden" role="status"></div>
+
+  <div id="objective" class="hidden">
+    <span class="obj-rule"></span>
+    <span id="objectiveText"></span>
+    <span class="obj-rule"></span>
+  </div>
+
+  <div id="controlsHint" class="hidden">
+    <span><kbd>WASD</kbd><kbd>↑←↓→</kbd> move</span>
+    <span><kbd>SHIFT</kbd> release echo</span>
+    <span><kbd>R</kbd> refocus</span>
+    <span><kbd>H</kbd> guide</span>
+    <span><kbd>M</kbd> sound</span>
+  </div>
+
+  <aside id="coach" class="hidden" aria-live="polite">
+    <div class="coach-badge">
+      <span id="coachIndex">01</span>
+      <span id="coachRoom">FIRST TRACE</span>
+    </div>
+    <div class="coach-copy">
+      <strong id="coachTitle">Walk to the cyan imprint</strong>
+      <p id="coachBody">Use WASD or the arrow keys. Every step is recorded automatically.</p>
+    </div>
+    <div id="coachKey" class="coach-key"><kbd>WASD</kbd><span>MOVE</span></div>
+    <button id="coachHide" class="coach-hide" aria-label="Hide guide" title="Hide guide (H)">×</button>
+  </aside>
+
+  <section id="titleScreen" class="screen">
+    <div class="title-inner">
+      <p class="eyebrow">ONLYGENRE PRESENTS</p>
+      <h1 class="logo"><span>SHIFT</span><span class="slash">//</span><span class="echo-word">ECHO</span></h1>
+      <p class="subtitle">THE PATH YOU LEAVE BEHIND</p>
+      <p class="tagline">Your past is the key to your future.</p>
+      <div class="title-steps" aria-label="The game in three steps">
+        <div class="title-step"><span class="ts-no">01</span><b>WALK</b><span>a route</span></div>
+        <span class="ts-arrow" aria-hidden="true">→</span>
+        <div class="title-step"><span class="ts-no">02</span><b>STAND</b><span>on the imprint</span></div>
+        <span class="ts-arrow" aria-hidden="true">→</span>
+        <div class="title-step"><span class="ts-no">03</span><b>SHIFT</b><span>release your echo</span></div>
+      </div>
+      <div class="menu">
+        <button id="startBtn" class="menu-btn primary">ENTER THE ARCHIVE</button>
+        <button id="howBtn" class="menu-btn">HOW TO PLAY</button>
+        <button id="creditsBtn" class="menu-btn">CREDITS</button>
+      </div>
+      <div class="title-foot">
+        <span>GAME OFF 2026</span><span class="foot-dot"></span><span>4 ROOMS · 5–10 MINUTES</span><span class="foot-dot"></span><span id="soundState">SOUND ON</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="howScreen" class="screen hidden">
+    <div class="panel">
+      <p class="eyebrow">FIELD NOTES / 01</p>
+      <h2>THE WHOLE RULE</h2>
+      <div class="how-grid how-grid-3">
+        <div class="how-item"><span class="how-no">01</span><h3>Walk a route</h3><p>Move with <kbd>WASD</kbd> or the <kbd>arrow keys</kbd>. Every step is recorded automatically — you never hold a record button.</p></div>
+        <div class="how-item"><span class="how-no">02</span><h3>Finish on the imprint</h3><p>The pulsing <b>cyan ring</b> is where your echo must end. The beacon always shows your next target.</p></div>
+        <div class="how-item"><span class="how-no">03</span><h3>Press SHIFT</h3><p>Your recorded path replays as an <b>Echo</b>. It stays where it stops and holds cyan plates, so you can take a different path.</p></div>
+      </div>
+      <p class="how-note">Later rooms add brass plates and glyphs, but the rule never changes: walk a route, end on the imprint, release the echo, then finish the room. You cannot get stuck — press <kbd>R</kbd> to refocus any room. Follow the guide at the bottom of the screen; press <kbd>H</kbd> to hide it.</p>
+      <button class="menu-btn back-btn" data-back>RETURN</button>
+    </div>
+  </section>
+
+  <section id="creditsScreen" class="screen hidden">
+    <div class="panel credits-panel">
+      <p class="eyebrow">FIELD NOTES / 02</p>
+      <h2>CREDITS</h2>
+      <div class="credit-rows">
+        <div><span>DIRECTION &amp; DESIGN</span><b>ONLYGENRE</b></div>
+        <div><span>CODE &amp; RENDERING</span><b>ONLYGENRE · AI-assisted</b></div>
+        <div><span>ORIGINAL AUDIO</span><b>Procedural Web Audio</b></div>
+        <div><span>TYPOGRAPHY</span><b>System serif &amp; sans</b></div>
+        <div><span>ENGINE</span><b>Custom Canvas 2D · zero assets</b></div>
+      </div>
+      <p class="credits-note">Every visual, texture, and sound in SHIFT//ECHO is generated at runtime. Built for Game Off 2026. Full AI disclosure ships with the source.</p>
+      <button class="menu-btn back-btn" data-back>RETURN</button>
+    </div>
+  </section>
+
+  <section id="completeScreen" class="screen hidden">
+    <div class="panel complete-panel">
+      <p class="eyebrow">ARCHIVE RECONNECTED</p>
+      <h2>The two realities<br /><em>remember each other.</em></h2>
+      <p class="complete-copy">You crossed four rooms and left a path of echoes behind you. Somewhere in the archive, those paths are still walking.</p>
+      <div class="complete-stats">
+        <div><span>ROOMS</span><b>4 / 4</b></div>
+        <div><span>FRAGMENTS</span><b id="finalFrags">0 / 4</b></div>
+        <div><span>TIME</span><b id="finalTime">00:00</b></div>
+      </div>
+      <div class="complete-actions">
+        <button id="againBtn" class="menu-btn primary">WALK AGAIN</button>
+        <button id="creditsEndBtn" class="menu-btn">CREDITS</button>
+      </div>
+      <p class="credits-note">SHIFT//ECHO · Game Off 2026 · Your past is the key to your future.</p>
+    </div>
+  </section>
+
+  <div id="fade" aria-hidden="true"></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
